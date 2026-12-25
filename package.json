@@ -1,0 +1,41 @@
+{
+  "name": "tasker-extension",
+  "displayName": "Tasker Extension",
+  "version": "0.0.1",
+  "description": "A Visual Studio Code extension for task management.",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:tasker-extension.helloWorld"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tasker-extension.helloWorld",
+        "title": "Tasker: Hello World"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "keywords": [
+    "vscode",
+    "extension"
+  ],
+  "author": "Cptquacks",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/vscode": "^1.150.0",
+    "typescript": "^7.0.2"
+  }
+}
