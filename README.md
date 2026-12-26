@@ -22,4 +22,18 @@ actividad y usa **Crear tarea** para añadir una tarea. También puedes ejecutar
 **Tasker: Crear tarea** desde la paleta de comandos.
 
 Usa `npm run compile` para compilar o `npm run watch` para recompilar durante el
-desarrollo.
+desarrollo. `npm run compile` también genera el scaffold frontend en
+`webview-dist/`; para reconstruirlo automáticamente mientras editas, ejecuta
+`npm run watch:webview` en otra terminal.
+
+## Vista React
+
+La vista **Tasker** es una WebviewView implementada con React, Vite, Tailwind
+CSS v4 y Codicons. Permite listar tareas, crearlas desde el cuadro de entrada de
+VS Code y marcar su estado; usa el mismo `TaskStore` y archivo `tasker.tasks.json`
+de la primera carpeta del workspace (también en workspaces multi-root).
+
+`npm run compile` comprueba TypeScript tanto para la extensión como para el
+frontend y genera este último con rutas relativas en `webview-dist/`. Para
+reconstruir la extensión y el frontend mientras editas, ejecuta `npm run watch`
+y `npm run watch:webview` en terminales separadas.

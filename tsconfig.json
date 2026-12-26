@@ -19,8 +19,13 @@
     "noImplicitOverride": true,
     "noImplicitReturns": true
   },
+  "include": [
+    "src/extension/**/*.ts",
+    "src/shared/**/*.ts"
+  ],
   "exclude": [
     "node_modules",
-    ".vscode-test"
+    ".vscode-test",
+    "webview"
   ]
 }

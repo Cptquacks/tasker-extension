@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@vscode/codicons/dist/codicon.css";
+
+* {
+
+  outline: none;
+  user-select: none;
+}
+
+:root {
+  font-family: var(--vscode-font-family, sans-serif);
+  color-scheme: dark light;
+  background: var(--vscode-sideBar-background, #1e1e1e);
+  color: var(--vscode-foreground, #cccccc);
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+}

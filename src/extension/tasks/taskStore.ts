@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import * as path from "path";
-import { Task } from "./task";
+import { Task } from "../../shared/task";
 
 export class TaskStore {
   private tasks: Task[] = [];

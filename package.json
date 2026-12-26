@@ -13,7 +13,7 @@
     "onView:tasker.tasks",
     "onCommand:tasker-extension.createTask"
   ],
-  "main": "./out/extension.js",
+  "main": "./out/extension/extension.js",
   "contributes": {
     "viewsContainers": {
       "activitybar": [
@@ -28,7 +28,8 @@
       "tasker": [
         {
           "id": "tasker.tasks",
-          "name": "Tasker"
+          "name": "Tasker",
+          "type": "webview"
         }
       ]
     },
@@ -37,22 +38,14 @@
         "command": "tasker-extension.createTask",
         "title": "Crear tarea"
       }
-    ],
-    "menus": {
-      "view/title": [
-        {
-          "command": "tasker-extension.createTask",
-          "title": "$(add) Crear tarea",
-          "when": "view == tasker.tasks",
-          "group": "navigation"
-        }
-      ]
-    }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "compile": "tsc -p ./ && npm run check:webview && vite build",
+    "check:webview": "tsc --noEmit -p src/webview/tsconfig.json",
+    "watch": "tsc -watch -p ./",
+    "watch:webview": "vite build --watch"
   },
   "keywords": [
     "vscode",
@@ -62,8 +55,17 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/vscode": "^1.150.0",
-    "typescript": "^7.0.2"
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
   }
 }
