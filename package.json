@@ -11,7 +11,8 @@
   ],
   "activationEvents": [
     "onView:tasker.tasks",
-    "onCommand:tasker-extension.createTask"
+    "onCommand:tasker-extension.createTask",
+    "onCommand:tasker-extension.createCategory"
   ],
   "main": "./out/extension/extension.js",
   "contributes": {
@@ -36,7 +37,11 @@
     "commands": [
       {
         "command": "tasker-extension.createTask",
-        "title": "Crear tarea"
+        "title": "Create Task"
+      },
+      {
+        "command": "tasker-extension.createCategory",
+        "title": "Create Category"
       }
     ]
   },

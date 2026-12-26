@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import type { Task } from "../shared/task";
 import type { HostMessage, WebviewRequest } from "../shared/taskProtocol";
-import { Icon } from "./components/Icon";
 import { taskerApi } from "./vscodeApi";
 import TaskList from "./components/TaskList";
 import Button from "./components/ButtonComponent";
 
 function App() {
     const [tasks, setTasks] = useState<Task[]>([]);
+    const [categories, setCategories] = useState<string[]>([]);
     const [message, setMessage] = useState("Cargando tareas…");
     const [error, setError] = useState<string>();
     const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
@@ -17,6 +17,7 @@ function App() {
             const hostMessage = event.data;
             if (hostMessage.type === "state") {
                 setTasks([...hostMessage.tasks]);
+                setCategories([...hostMessage.categories]);
                 setMessage(hostMessage.message ?? "");
                 setError(undefined);
                 setPendingIds(new Set());
@@ -38,6 +39,10 @@ function App() {
         send({ type: "setCompleted", id, completed });
     };
 
+    const deleteTask = (id: string): void => {
+        send({ type: "deleteTask", id });
+    };
+
     return (
         <main className="flex flex-col gap-3 h-screen w-full overflow-x-hidden overflow-y-auto bg-(--vscode-sideBar-background) text-(--vscode-foreground)">
 
@@ -48,15 +53,20 @@ function App() {
                 </p>
             )}
             {message && <p className="text-sm opacity-80">{message}</p>}
-            {tasks.length > 0 ? (
-                <TaskList tasks={tasks} onChange={setCompleted} />
-            ) : (
-                !message && <p className="text-sm opacity-80">No hay tareas. ¡Crea la primera!</p>
+            {!message && tasks.length === 0 && categories.length === 0 && (
+                <p className="text-sm opacity-80">No tasks yet. Create the first one!</p>
             )}
+            <TaskList
+                tasks={tasks}
+                categories={categories}
+                onChange={setCompleted}
+                onDelete={deleteTask}
+                onCreateCategory={() => send({ type: "createCategory" })}
+            />
 
-            <header className="flex items-center justify-end *:w-full p-2">
+            <header className="flex items-center justify-end gap-2 p-2 *:w-full">
                 <Button
-                    label="Crear"
+                    label="Create task"
                     icon="add"
                     onClick={() => send({ type: "createTask" })}
                 />

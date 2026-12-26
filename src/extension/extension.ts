@@ -1,31 +1,40 @@
 import { promises as fs } from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
+import { CategoryStore } from "./tasks/categoryStore";
 import { TaskStore } from "./tasks/taskStore";
 import { TaskWebviewProvider } from "./tasks/taskWebviewProvider";
 
-const taskFileName = "tasker.tasks.json";
+const workspaceDataFiles = ["tasker.tasks.json", "tasker.categories.json"];
 
 export function activate(context: vscode.ExtensionContext): void {
   const stores = new Map<string, TaskStore>();
+  const categoryStores = new Map<string, CategoryStore>();
   let store: TaskStore | undefined;
+  let categoryStore: CategoryStore | undefined;
 
   const updateStore = (): void => {
     const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     if (workspacePath && !stores.has(workspacePath)) {
       stores.set(workspacePath, new TaskStore(workspacePath));
-      void addTaskFileToGitignore(workspacePath).catch((error: unknown) => {
+      categoryStores.set(workspacePath, new CategoryStore(workspacePath));
+      void ensureGitignoreEntries(workspacePath, workspaceDataFiles).catch((error: unknown) => {
         const detail = error instanceof Error ? error.message : String(error);
         void vscode.window.showErrorMessage(
-          `No se pudo actualizar .gitignore para ${taskFileName}: ${detail}`,
+          `No se pudo actualizar .gitignore para los archivos de Tasker: ${detail}`,
         );
       });
     }
     store = workspacePath ? stores.get(workspacePath) : undefined;
+    categoryStore = workspacePath ? categoryStores.get(workspacePath) : undefined;
     void provider.refresh();
   };
 
-  const provider = new TaskWebviewProvider(context.extensionUri, () => store);
+  const provider = new TaskWebviewProvider(
+    context.extensionUri,
+    () => store,
+    () => categoryStore,
+  );
   const viewRegistration = vscode.window.registerWebviewViewProvider(
     "tasker.tasks",
     provider,
@@ -38,12 +47,18 @@ export function activate(context: vscode.ExtensionContext): void {
     () => provider.createTask(),
   );
 
+  const createCategory = vscode.commands.registerCommand(
+    "tasker-extension.createCategory",
+    () => provider.createCategory(),
+  );
+
   const workspaceListener = vscode.workspace.onDidChangeWorkspaceFolders(() => {
     updateStore();
   });
 
   context.subscriptions.push(
     createTask,
+    createCategory,
     workspaceListener,
     viewRegistration,
     provider,
@@ -52,7 +67,10 @@ export function activate(context: vscode.ExtensionContext): void {
 
 export function deactivate(): void {}
 
-async function addTaskFileToGitignore(workspacePath: string): Promise<void> {
+async function ensureGitignoreEntries(
+  workspacePath: string,
+  entries: readonly string[],
+): Promise<void> {
   const gitignorePath = path.join(workspacePath, ".gitignore");
   let contents: string;
   try {
@@ -64,12 +82,14 @@ async function addTaskFileToGitignore(workspacePath: string): Promise<void> {
     throw error;
   }
 
-  if (contents.split(/\r?\n/).some((line) => line.trim() === taskFileName)) {
+  const existing = new Set(contents.split(/\r?\n/).map((line) => line.trim()));
+  const missing = entries.filter((entry) => !existing.has(entry));
+  if (missing.length === 0) {
     return;
   }
 
   const separator = contents.length > 0 && !contents.endsWith("\n") ? "\n" : "";
-  await fs.appendFile(gitignorePath, `${separator}${taskFileName}\n`, "utf8");
+  await fs.appendFile(gitignorePath, `${separator}${missing.join("\n")}\n`, "utf8");
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

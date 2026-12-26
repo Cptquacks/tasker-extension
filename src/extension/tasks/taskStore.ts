@@ -21,7 +21,7 @@ export class TaskStore {
     return this.enqueue(async () => this.loadIfNeeded());
   }
 
-  create(title: string): Promise<void> {
+  create(title: string, category?: string): Promise<void> {
     return this.enqueue(async () => {
       await this.loadIfNeeded();
       const ids = new Set(this.tasks.map((task) => task.id));
@@ -29,7 +29,10 @@ export class TaskStore {
       while (ids.has(id)) {
         id = randomUUID();
       }
-      const nextTasks = [...this.tasks, { id, title, completed: false }];
+      const nextTasks = [
+        ...this.tasks,
+        { id, title, ...(category ? { category } : {}), completed: false },
+      ];
       await this.save(nextTasks);
       this.tasks = nextTasks;
     });
@@ -46,6 +49,20 @@ export class TaskStore {
       const nextTasks = this.tasks.map((task) =>
         task.id === id ? { ...task, completed } : task,
       );
+      await this.save(nextTasks);
+      this.tasks = nextTasks;
+    });
+  }
+
+  delete(id: string): Promise<void> {
+    return this.enqueue(async () => {
+      await this.loadIfNeeded();
+      const taskIndex = this.tasks.findIndex((task) => task.id === id);
+      if (taskIndex < 0) {
+        return;
+      }
+
+      const nextTasks = this.tasks.filter((task) => task.id !== id);
       await this.save(nextTasks);
       this.tasks = nextTasks;
     });
@@ -133,15 +150,20 @@ function validateTaskFile(value: unknown, filePath: string): Task[] {
   for (const [index, task] of value.tasks.entries()) {
     if (
       !isRecord(task) ||
-      !hasExactKeys(task, ["id", "title", "completed"]) ||
+      !hasRequiredAndAllowedKeys(
+        task,
+        ["id", "title", "completed"],
+        ["id", "title", "completed", "category"],
+      ) ||
       typeof task.id !== "string" ||
       task.id.trim().length === 0 ||
       typeof task.title !== "string" ||
       task.title.trim().length === 0 ||
-      typeof task.completed !== "boolean"
+      typeof task.completed !== "boolean" ||
+      (task.category !== undefined && typeof task.category !== "string")
     ) {
       throw new Error(
-        `Formato inválido en ${filePath}: la tarea ${index + 1} debe tener id y título no vacíos y completed booleano.`,
+        `Formato inválido en ${filePath}: la tarea ${index + 1} debe tener id y título no vacíos, completed booleano y category opcional de tipo string.`,
       );
     }
     if (ids.has(task.id)) {
@@ -154,6 +176,7 @@ function validateTaskFile(value: unknown, filePath: string): Task[] {
     tasks.push({
       id: task.id,
       title: task.title,
+      ...(typeof task.category === "string" ? { category: task.category } : {}),
       completed: task.completed,
     });
   }
@@ -173,6 +196,18 @@ function hasExactKeys(
   return (
     actualKeys.length === sortedExpectedKeys.length &&
     actualKeys.every((key, index) => key === sortedExpectedKeys[index])
+  );
+}
+
+function hasRequiredAndAllowedKeys(
+  value: Record<string, unknown>,
+  requiredKeys: string[],
+  allowedKeys: string[],
+): boolean {
+  const actualKeys = Object.keys(value);
+  return (
+    requiredKeys.every((key) => actualKeys.includes(key)) &&
+    actualKeys.every((key) => allowedKeys.includes(key))
   );
 }
 
