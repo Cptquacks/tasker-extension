@@ -10,16 +10,44 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:tasker-extension.helloWorld"
+    "onView:tasker.tasks",
+    "onCommand:tasker-extension.createTask"
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tasker",
+          "title": "Tasker",
+          "icon": "media/tasker.svg"
+        }
+      ]
+    },
+    "views": {
+      "tasker": [
+        {
+          "id": "tasker.tasks",
+          "name": "Tasker"
+        }
+      ]
+    },
     "commands": [
       {
-        "command": "tasker-extension.helloWorld",
-        "title": "Tasker: Hello World"
+        "command": "tasker-extension.createTask",
+        "title": "Crear tarea"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tasker-extension.createTask",
+          "title": "$(add) Crear tarea",
+          "when": "view == tasker.tasks",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
