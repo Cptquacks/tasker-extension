@@ -126,7 +126,7 @@ export class TaskWebviewProvider implements vscode.WebviewViewProvider {
       if (categories.length > 0) {
         const choices: (vscode.QuickPickItem & { value?: string })[] = [
           { label: "No category", value: undefined },
-          ...categories.map((value) => ({ label: value, value })),
+          ...categories.map(({ name }) => ({ label: name, value: name })),
         ];
         const selected = await vscode.window.showQuickPick(choices, {
           title: "Choose a category",

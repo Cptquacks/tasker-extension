@@ -1,4 +1,5 @@
 import { Task } from "./task";
+import { Category } from "./category";
 
 export type WebviewRequest =
   | { type: "createTask" }
@@ -10,7 +11,7 @@ export type HostMessage =
   | {
       type: "state";
       tasks: readonly Task[];
-      categories: readonly string[];
+      categories: readonly Category[];
       message?: string;
     }
   | { type: "error"; message: string };

@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import * as path from "path";
 import { Task } from "../../shared/task";
+import { TaskMarker } from "./taskMarkerParser";
 
 export class TaskStore {
   private tasks: Task[] = [];
@@ -68,6 +69,56 @@ export class TaskStore {
     });
   }
 
+  syncTaskMarkers(
+    openMarkers: readonly TaskMarker[],
+    doneMarkers: readonly TaskMarker[],
+  ): Promise<boolean> {
+    return this.enqueue(async () => {
+      await this.loadIfNeeded();
+      const doneIdentities = new Set(
+        doneMarkers.map((marker) => markerIdentity(marker)),
+      );
+      const nextTasks = this.tasks.filter(
+        (task) => !doneIdentities.has(taskIdentity(task)),
+      );
+      let changed = nextTasks.length !== this.tasks.length;
+      const existingIdentities = new Set(nextTasks.map(taskIdentity));
+      const ids = new Set(nextTasks.map((task) => task.id));
+
+      for (const marker of openMarkers) {
+        const normalized = normalizeMarker(marker);
+        if (!normalized || doneIdentities.has(markerIdentity(normalized))) {
+          continue;
+        }
+        const identity = markerIdentity(normalized);
+        if (existingIdentities.has(identity)) {
+          continue;
+        }
+
+        let id = randomUUID();
+        while (ids.has(id)) {
+          id = randomUUID();
+        }
+        ids.add(id);
+        existingIdentities.add(identity);
+        nextTasks.push({
+          id,
+          title: normalized.title,
+          ...(normalized.category ? { category: normalized.category } : {}),
+          completed: false,
+        });
+        changed = true;
+      }
+
+      if (!changed) {
+        return false;
+      }
+      await this.save(nextTasks);
+      this.tasks = nextTasks;
+      return true;
+    });
+  }
+
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const result = this.queue.then(operation);
     this.queue = result.then(
@@ -131,6 +182,27 @@ export class TaskStore {
       throw error;
     }
   }
+}
+
+function normalizeMarker(marker: TaskMarker): TaskMarker | undefined {
+  const title = marker.title.trim();
+  const category = marker.category?.trim() || undefined;
+  return title ? { title, ...(category ? { category } : {}) } : undefined;
+}
+
+function markerIdentity(marker: TaskMarker): string {
+  const normalized = normalizeMarker(marker);
+  return JSON.stringify([
+    normalized?.category,
+    normalized?.title ?? "",
+  ]);
+}
+
+function taskIdentity(task: Task): string {
+  return JSON.stringify([
+    task.category?.trim() || undefined,
+    task.title.trim(),
+  ]);
 }
 
 function validateTaskFile(value: unknown, filePath: string): Task[] {

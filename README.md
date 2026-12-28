@@ -1,39 +1,72 @@
+<p align="center">
+  <img src="media/tasker-icon.png" alt="Tasker icon" width="128" height="128">
+</p>
+
 # Tasker
 
-Tasker permite crear una lista sencilla de tareas desde una vista propia en la
-barra de actividad de Visual Studio Code. Marca la casilla junto al título para
-actualizar el estado de una tarea completada.
+Organize workspace tasks in a dedicated Visual Studio Code view. Create tasks, group them into colored categories, and let Tasker discover task markers in your project files.
 
-## Persistencia
+## Features
 
-Las tareas se guardan en `.tasker/tasks.json` dentro de la primera carpeta del
-workspace. El directorio y el archivo se crean al guardar la primera tarea. El
-archivo usa JSON con versión y una lista de tareas; si está dañado o tiene un
-formato no compatible, Tasker muestra un error y no reemplaza su contenido.
+- Create tasks from the Tasker view or the Command Palette.
+- Assign an optional category when creating a task.
+- Create categories with automatically assigned colors.
+- Mark tasks complete or delete them from the task list.
+- Group categorized tasks under their category; uncategorized tasks appear under **Other**.
+- Discover tasks from `task:` and `done:task:` markers in workspace files.
+- Store task and category data as JSON in the workspace.
 
-En workspaces multi-root, Tasker usa únicamente la primera carpeta que aparece
-en el workspace.
+## Getting started
 
-## Desarrollo
+1. Open a workspace folder in VS Code.
+2. Select the **Tasker** icon in the Activity Bar.
+3. Use **Create task** to add a task. If categories exist, choose one or select **No category**.
+4. Use **New category** at the bottom of the list to create a category.
+5. Check a task to mark it complete, or use its trash button to delete it.
 
-Abre esta carpeta en VS Code y pulsa `F5` para compilar la extensión y abrir un
-Extension Development Host. Selecciona la vista **Tasker** en la barra de
-actividad y usa **Crear tarea** para añadir una tarea. También puedes ejecutar
-**Tasker: Crear tarea** desde la paleta de comandos.
+You can also run **Tasker: Create Task** or **Tasker: Create Category** from the Command Palette.
 
-Usa `npm run compile` para compilar o `npm run watch` para recompilar durante el
-desarrollo. `npm run compile` también genera el scaffold frontend en
-`webview-dist/`; para reconstruirlo automáticamente mientras editas, ejecuta
-`npm run watch:webview` en otra terminal.
+## Task markers
 
-## Vista React
+Tasker scans text files in the first workspace folder for task markers. It checks the workspace once per second and watches for file changes. The `.git` and `node_modules` directories and files that cannot be decoded as text are skipped.
 
-La vista **Tasker** es una WebviewView implementada con React, Vite, Tailwind
-CSS v4 y Codicons. Permite listar tareas, crearlas desde el cuadro de entrada de
-VS Code y marcar su estado; usa el mismo `TaskStore` y archivo `tasker.tasks.json`
-de la primera carpeta del workspace (también en workspaces multi-root).
+Use these formats:
 
-`npm run compile` comprueba TypeScript tanto para la extensión como para el
-frontend y genera este último con rutas relativas en `webview-dist/`. Para
-reconstruir la extensión y el frontend mientras editas, ejecuta `npm run watch`
-y `npm run watch:webview` en terminales separadas.
+```text
+task: Fix login
+task: Work: Fix login
+done:task: Fix login
+done:task: Work: Fix login
+```
+
+The first two formats add an open task; the second field is an optional category. The `done:task:` forms remove a matching task by title and category. If both open and done markers for the same task are present, the done marker takes precedence.
+
+Removing an open marker does not delete its task. Deleting a task in the Tasker view also does not remove its marker, so the next scan can add it again. Replace the marker with `done:task:` to remove the task through the marker workflow.
+
+## Workspace data
+
+Tasker stores its data in the workspace root:
+
+- `tasker.tasks.json` stores task titles, categories, completion state, and IDs.
+- `tasker.categories.json` stores category names and their assigned colors.
+
+If a `.gitignore` already exists, Tasker adds these data files to it. Tasker does not create a `.gitignore` file. In a multi-root workspace, Tasker uses the first workspace folder.
+
+## Requirements and development
+
+- Visual Studio Code 1.85.0 or later.
+- Node.js 20.19 or later, or 22.12 or later, to run the Vite build tooling.
+
+To develop the extension:
+
+1. Run `npm install --verbose --prefer-offline`.
+2. Open the project folder in VS Code.
+3. Press **F5** to compile the extension and launch an Extension Development Host.
+
+Run `npm run compile` to type-check and build the extension and React webview. During development, `npm run watch` watches the extension TypeScript, and `npm run watch:webview` watches the webview build.
+
+The webview uses React, Tailwind CSS, and Codicons. Its assets are bundled locally; no CDN is required.
+
+## License
+
+The extension is distributed under the MIT License. The Activity Bar and Marketplace icon is based on the Tabler Icons `list-check` icon; see [media/THIRD-PARTY-NOTICES.txt](media/THIRD-PARTY-NOTICES.txt).

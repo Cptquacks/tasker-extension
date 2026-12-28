@@ -11,6 +11,7 @@ function TaskComponent({ task, onChange, onDelete }: TaskComponentProps) {
     return (
         <li
             className="
+            w-full
             flex flex-row 
             items-center
             gap-3 group
@@ -21,6 +22,7 @@ function TaskComponent({ task, onChange, onDelete }: TaskComponentProps) {
         >
             <div className="flex-1 flex flex-row items-center gap-3 px-2">
                 <input
+                    className="cursor-pointer"
                     type="checkbox"
                     checked={task.completed}
                     size={24}

@@ -2,7 +2,8 @@
   "name": "tasker-extension",
   "displayName": "Tasker Extension",
   "version": "0.0.1",
-  "description": "A Visual Studio Code extension for task management.",
+  "description": "Organize workspace tasks with colored categories and task markers.",
+  "icon": "media/tasker-icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -12,7 +13,8 @@
   "activationEvents": [
     "onView:tasker.tasks",
     "onCommand:tasker-extension.createTask",
-    "onCommand:tasker-extension.createCategory"
+    "onCommand:tasker-extension.createCategory",
+    "onStartupFinished"
   ],
   "main": "./out/extension/extension.js",
   "contributes": {

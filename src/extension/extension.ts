@@ -3,6 +3,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { CategoryStore } from "./tasks/categoryStore";
 import { TaskStore } from "./tasks/taskStore";
+import { TaskMarkerScanner } from "./tasks/taskMarkerScanner";
 import { TaskWebviewProvider } from "./tasks/taskWebviewProvider";
 
 const workspaceDataFiles = ["tasker.tasks.json", "tasker.categories.json"];
@@ -12,6 +13,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const categoryStores = new Map<string, CategoryStore>();
   let store: TaskStore | undefined;
   let categoryStore: CategoryStore | undefined;
+  let markerScanner: TaskMarkerScanner | undefined;
 
   const updateStore = (): void => {
     const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -28,6 +30,7 @@ export function activate(context: vscode.ExtensionContext): void {
     store = workspacePath ? stores.get(workspacePath) : undefined;
     categoryStore = workspacePath ? categoryStores.get(workspacePath) : undefined;
     void provider.refresh();
+    void markerScanner?.scanNow();
   };
 
   const provider = new TaskWebviewProvider(
@@ -41,6 +44,22 @@ export function activate(context: vscode.ExtensionContext): void {
     { webviewOptions: { retainContextWhenHidden: true } },
   );
   updateStore();
+  markerScanner = new TaskMarkerScanner(
+    () => {
+      const root = vscode.workspace.workspaceFolders?.[0]?.uri;
+      if (!root || !store || !categoryStore) {
+        return undefined;
+      }
+      return {
+        root,
+        taskStore: store,
+        categoryStore,
+        refresh: () => provider.refresh(),
+      };
+    },
+    (message) => void vscode.window.showErrorMessage(message),
+  );
+  markerScanner.start();
 
   const createTask = vscode.commands.registerCommand(
     "tasker-extension.createTask",
@@ -62,6 +81,7 @@ export function activate(context: vscode.ExtensionContext): void {
     workspaceListener,
     viewRegistration,
     provider,
+    markerScanner,
   );
 }
 

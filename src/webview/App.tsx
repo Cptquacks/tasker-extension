@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { Category } from "../shared/category";
 import type { Task } from "../shared/task";
 import type { HostMessage, WebviewRequest } from "../shared/taskProtocol";
 import { taskerApi } from "./vscodeApi";
@@ -7,7 +8,7 @@ import Button from "./components/ButtonComponent";
 
 function App() {
     const [tasks, setTasks] = useState<Task[]>([]);
-    const [categories, setCategories] = useState<string[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
     const [message, setMessage] = useState("Cargando tareas…");
     const [error, setError] = useState<string>();
     const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
@@ -47,15 +48,6 @@ function App() {
         <main className="flex flex-col gap-3 h-screen w-full overflow-x-hidden overflow-y-auto bg-(--vscode-sideBar-background) text-(--vscode-foreground)">
 
 
-            {error && (
-                <p className="mb-3 text-sm text-(--vscode-errorForeground)" role="alert">
-                    {error}
-                </p>
-            )}
-            {message && <p className="text-sm opacity-80">{message}</p>}
-            {!message && tasks.length === 0 && categories.length === 0 && (
-                <p className="text-sm opacity-80">No tasks yet. Create the first one!</p>
-            )}
             <TaskList
                 tasks={tasks}
                 categories={categories}
@@ -64,6 +56,12 @@ function App() {
                 onCreateCategory={() => send({ type: "createCategory" })}
             />
 
+            {error && (
+                <p className="mb-3 p-3 text-sm text-(--vscode-errorForeground)" role="alert">
+                    {error}
+                </p>
+            )}
+            {message && <p className="text-sm opacity-80 p-3">{message}</p>}
             <header className="flex items-center justify-end gap-2 p-2 *:w-full">
                 <Button
                     label="Create task"
