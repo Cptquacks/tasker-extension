@@ -4,6 +4,10 @@
   "publisher": "furokawa-dev",
   "version": "0.0.1",
   "description": "Organize workspace tasks with colored categories and task markers.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Cptquacks/tasker-extension.git"
+  },
   "icon": "media/tasker-icon.png",
   "engines": {
     "vscode": "^1.85.0"
@@ -67,7 +71,7 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/vscode": "^1.150.0",
+    "@types/vscode": "~1.85.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vscode/codicons": "^0.0.46-24",
     "react": "^19.3.1",
