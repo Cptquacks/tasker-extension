@@ -1,6 +1,7 @@
 {
   "name": "tasker-extension",
   "displayName": "Tasker Extension",
+  "publisher": "3bb6c2e4-d61c-623e-9a58-8163f27f8523",
   "version": "0.0.1",
   "description": "Organize workspace tasks with colored categories and task markers.",
   "icon": "media/tasker-icon.png",
